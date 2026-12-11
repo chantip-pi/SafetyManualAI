@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Noto Sans Thai", ui-sans-serif, system-ui, sans-serif;
+  --color-brand-50: #f0f9f4;
+  --color-brand-100: #dbf0e3;
+  --color-brand-500: #1f8a55;
+  --color-brand-600: #187046;
+  --color-brand-700: #145a39;
+  --color-warn-400: #f5b83d;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-stone-50 text-stone-800 antialiased;
+  line-height: 1.7;
+}
+
+.prose-answer p {
+  margin: 0.4em 0;
+}
+.prose-answer ul,
+.prose-answer ol {
+  margin: 0.4em 0;
+  padding-left: 1.4em;
+}
+.prose-answer ul {
+  list-style: disc;
+}
+.prose-answer ol {
+  list-style: decimal;
+}
+.prose-answer strong {
+  font-weight: 600;
+}
+.prose-answer h1,
+.prose-answer h2,
+.prose-answer h3 {
+  font-weight: 600;
+  margin: 0.6em 0 0.2em;
+}
+
+.cursor-blink::after {
+  content: "▍";
+  margin-left: 2px;
+  animation: blink 1s steps(1) infinite;
+  color: var(--color-brand-500);
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}

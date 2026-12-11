@@ -1,0 +1,3 @@
+# Only needed locally to rebuild the index (not installed in the Space image).
+-r requirements.txt
+pymupdf>=1.24
