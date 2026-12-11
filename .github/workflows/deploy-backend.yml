@@ -17,17 +17,28 @@ jobs:
       - run: pip install huggingface_hub
       - name: Upload backend/ to the Space
         env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }} # write token
-          HF_SPACE: ${{ vars.HF_SPACE }} # e.g. your-hf-name/safety-manual-ai
+          # Repo Settings > Secrets and variables > Actions
+          HF_TOKEN: ${{ secrets.HF_TOKEN }} # secret: HF write token
+          # variable (or secret): e.g. your-hf-name/safety-manual-ai
+          HF_SPACE: ${{ vars.HF_SPACE || secrets.HF_SPACE }}
         run: |
           python - <<'EOF'
-          import os
+          import os, sys
           from huggingface_hub import HfApi
-          HfApi(token=os.environ["HF_TOKEN"]).upload_folder(
-              repo_id=os.environ["HF_SPACE"],
+          space = os.environ.get("HF_SPACE", "").strip()
+          token = os.environ.get("HF_TOKEN", "").strip()
+          missing = [n for n, v in (("HF_SPACE", space), ("HF_TOKEN", token)) if not v]
+          if missing:
+              sys.exit(
+                  f"Missing {', '.join(missing)}. Add them in repo Settings > Secrets and variables > Actions "
+                  "(HF_SPACE as a Variable like 'user/space-name', HF_TOKEN as a Secret)."
+              )
+          print(f"Uploading backend/ to space {space}")
+          HfApi(token=token).upload_folder(
+              repo_id=space,
               repo_type="space",
               folder_path="backend",
-              ignore_patterns=[".venv/*", "**/__pycache__/*", ".env", "eval/*"],
+              ignore_patterns=[".venv/*", "**/__pycache__/*", ".env", "eval/*", "ingest/pages.jsonl"],
               commit_message="Deploy from GitHub ${{ github.sha }}",
           )
           EOF
