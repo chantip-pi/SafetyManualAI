@@ -1,6 +1,6 @@
 """FastAPI RAG API.
 
-GET  /health  -> {"status": "ok" | "loading"}
+GET  /health  -> {"status": "ok" | "loading" | "error", "provider", "error"?}
 POST /chat    -> text/event-stream
     event: citations  data: [{"page", "section", "snippet"}]
     event: token      data: {"t": "..."}
@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import json
 import threading
+import traceback
 from contextlib import asynccontextmanager
 from typing import Literal
 
@@ -30,10 +31,17 @@ from app.config import ALLOWED_ORIGINS, MAX_HISTORY_TURNS, RATE_LIMIT
 from app.retriever import get_retriever
 
 _ready = threading.Event()
+_warm_up_error: str | None = None
 
 
 def _warm_up() -> None:
-    get_retriever()
+    global _warm_up_error
+    try:
+        get_retriever()
+    except Exception as err:  # surface the failure in /health instead of "loading" forever
+        traceback.print_exc()
+        _warm_up_error = f"{type(err).__name__}: {err}"
+        return
     _ready.set()
 
 
@@ -89,6 +97,8 @@ async def health() -> dict:
         provider = llm.get_provider().label
     except llm.LLMError as err:
         provider = f"error: {err}"
+    if _warm_up_error:
+        return {"status": "error", "error": _warm_up_error, "provider": provider}
     return {"status": "ok" if _ready.is_set() else "loading", "provider": provider}
 
 

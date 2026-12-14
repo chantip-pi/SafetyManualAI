@@ -37,7 +37,9 @@ class Retriever:
             self.chunks = [json.loads(line) for line in f]
         self.vectors = np.load(INDEX_DIR / "vectors.npy")
         self.bm25 = BM25Okapi([tokenize(embed_text(c)) for c in self.chunks])
-        self.model = SentenceTransformer(EMBED_MODEL)
+        # Always CPU: on ZeroGPU Spaces torch reports CUDA as available, but touching
+        # it outside a @spaces.GPU function raises "Low-level CUDA init reached".
+        self.model = SentenceTransformer(EMBED_MODEL, device="cpu")
 
     def search(self, query: str, k: int = TOP_K) -> list[dict]:
         q = self.model.encode([query], normalize_embeddings=True)[0]
