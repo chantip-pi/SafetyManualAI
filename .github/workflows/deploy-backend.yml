@@ -9,6 +9,7 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: ENV
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,7 +19,7 @@ jobs:
       - name: Upload backend/ to the Space
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }} # write token
-          HF_SPACE: ${{ vars.HF_SPACE }} # e.g. your-hf-name/safety-manual-ai
+          HF_SPACE: ${{ secrets.HF_SPACE }} # e.g. your-hf-name/safety-manual-ai
         run: |
           python - <<'EOF'
           import os
